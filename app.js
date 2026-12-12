@@ -174,6 +174,15 @@ function realTable() {
 
 const $ = sel => document.querySelector(sel);
 
+// Escape untrusted (API-sourced) strings before injecting into innerHTML.
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Replace broken team-logo images (avoids inline onerror handlers for CSP).
+document.addEventListener('error', e => {
+  if (e.target && e.target.tagName === 'IMG') e.target.style.display = 'none';
+}, true);
+
 function fmtKickoff(iso) {
   const d = new Date(iso);
   return d.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -217,8 +226,8 @@ function renderStatus(table) {
       <span class="rank-sub">${sub}</span>
     </div>
     <div class="status-mid">
-      <div class="record">${h.name}: ${h.pts} pts &middot; ${h.w}W ${h.d}D ${h.l}L &middot; GD ${gdTxt} (${h.gf}&ndash;${h.ga})</div>
-      <div class="next-fixture">${fixtureTxt}</div>
+      <div class="record">${esc(h.name)}: ${h.pts} pts &middot; ${h.w}W ${h.d}D ${h.l}L &middot; GD ${gdTxt} (${h.gf}&ndash;${h.ga})</div>
+      <div class="next-fixture">${esc(fixtureTxt)}</div>
       <div class="note">Top 8 reach the round of 16 &middot; 9th&ndash;24th reach the knockout playoff &middot; below 24th &mdash; out</div>
     </div>
     <div class="verdict ${cls}">${verdict}<small>${h.rank <= R16_CUTOFF ? 'straight to round of 16' : h.rank <= PO_CUTOFF ? 'knockout playoff place' : 'eliminated below the playoff line'}</small></div>`;
@@ -237,7 +246,7 @@ function renderTable(table) {
     const gd = r.gf - r.ga;
     return `<tr class="${zone}${cut}${hearts}">
       <td class="num rank-cell">${r.rank}${drift}</td>
-      <td class="team-col"><span class="row-team"><img src="${r.logo}" alt="" loading="lazy" onerror="this.style.display='none'"><span>${r.name}</span></span></td>
+      <td class="team-col"><span class="row-team"><img src="${esc(r.logo)}" alt="" loading="lazy"><span>${esc(r.name)}</span></span></td>
       <td class="num">${r.p}</td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td>
       <td class="num">${r.gf}</td><td class="num">${r.ga}</td><td class="num">${gd > 0 ? '+' + gd : gd}</td>
       <td class="num pts-cell">${r.pts}</td></tr>`;
@@ -288,18 +297,18 @@ function renderFixtures(analysis) {
       if (isHearts) cls.push('hearts-fixture');
       if (relevant.has(m.id)) cls.push('relevant');
       if (state.dirty.has(m.id)) cls.push('edited');
-      return `<div class="${cls.join(' ')}" data-id="${m.id}">
-        <div class="f-home f-name"><span>${home.short}</span><img src="${home.logo}" alt="" onerror="this.style.display='none'"></div>
+      return `<div class="${cls.join(' ')}" data-id="${esc(m.id)}">
+        <div class="f-home f-name"><span>${esc(home.short)}</span><img src="${esc(home.logo)}" alt=""></div>
         <div class="score-box">
-          <input type="number" min="0" max="20" inputmode="numeric" value="${hv}" data-side="h" aria-label="${home.name} score">
+          <input type="number" min="0" max="20" inputmode="numeric" value="${hv}" data-side="h" aria-label="${esc(home.name)} score">
           <span class="dash">&ndash;</span>
-          <input type="number" min="0" max="20" inputmode="numeric" value="${av}" data-side="a" aria-label="${away.name} score">
+          <input type="number" min="0" max="20" inputmode="numeric" value="${av}" data-side="a" aria-label="${esc(away.name)} score">
         </div>
-        <div class="f-away f-name"><img src="${away.logo}" alt="" onerror="this.style.display='none'"><span>${away.short}</span></div>
+        <div class="f-away f-name"><img src="${esc(away.logo)}" alt=""><span>${esc(away.short)}</span></div>
         <div class="f-meta">
-          <span class="st ${st.cls}">${st.label}</span>
-          <span>${fmtKickoff(m.date)}${m.venue ? ' · ' + m.venue : ''}</span>
-          ${danger ? `<span class="f-danger" title="Danger for Hearts: ${danger.bad}"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-6h-2v-4h2v4z"/></svg>${danger.bad}</span>` : ''}
+          <span class="st ${st.cls}">${esc(st.label)}</span>
+          <span>${fmtKickoff(m.date)}${m.venue ? ' · ' + esc(m.venue) : ''}</span>
+          ${danger ? `<span class="f-danger" title="Danger for Hearts: ${esc(danger.bad)}"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-6h-2v-4h2v4z"/></svg>${esc(danger.bad)}</span>` : ''}
         </div>
       </div>`;
     };
@@ -434,8 +443,8 @@ function renderPerms(analysis) {
   if (!analysis) { body.innerHTML = '<p class="hint">No remaining Hearts fixture found.</p>'; return; }
 
   const { hScore, heartsMatch } = analysis;
-  const home = state.teams.get(heartsMatch.homeId).short;
-  const away = state.teams.get(heartsMatch.awayId).short;
+  const home = esc(state.teams.get(heartsMatch.homeId).short);
+  const away = esc(state.teams.get(heartsMatch.awayId).short);
   const scoreTxt = `${home} ${hScore.h}\u2013${hScore.a} ${away}`;
 
   let summary;
@@ -456,9 +465,9 @@ function renderPerms(analysis) {
   const others = analysis.items.length - decisive.length;
   const rows = decisive.map(it => {
     const m = it.match;
-    const name = `${state.teams.get(m.homeId).short} v ${state.teams.get(m.awayId).short}`;
-    const good = labelList(m, it.variants.filter(v => v.above === it.min));
-    const bad = labelList(m, it.variants.filter(v => v.above === it.max));
+    const name = `${esc(state.teams.get(m.homeId).short)} v ${esc(state.teams.get(m.awayId).short)}`;
+    const good = esc(labelList(m, it.variants.filter(v => v.above === it.min)));
+    const bad = esc(labelList(m, it.variants.filter(v => v.above === it.max)));
     const extra = it.max - it.min;
     return `<div class="perm-item"><span class="pm">${name}</span>
       <span class="good">Hearts want: ${good}</span>
