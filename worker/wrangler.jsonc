@@ -1,0 +1,10 @@
+{
+  "name": "hearts-viewers",
+  "main": "src/index.js",
+  "compatibility_date": "2025-06-01",
+  "durable_objects": {
+    "bindings": [{ "name": "VIEWERS", "class_name": "ViewerCounter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ViewerCounter"] }],
+  "observability": { "enabled": true }
+}

@@ -562,5 +562,33 @@ async function poll() {
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadData(true); });
 
+/* ---------------- live viewers (Cloudflare Durable Object) ---------------- */
+
+const VIEWER_WS = 'wss://hearts-viewers.johnonline.workers.dev/';
+
+function connectViewers() {
+  let ws, pingTimer;
+  try { ws = new WebSocket(VIEWER_WS); } catch (_) { return; }
+  ws.onopen = () => {
+    pingTimer = setInterval(() => { if (ws.readyState === 1) ws.send('ping'); }, 45_000);
+  };
+  ws.onmessage = e => {
+    try {
+      const n = JSON.parse(e.data).viewers;
+      if (typeof n === 'number') {
+        $('#viewer-num').textContent = n;
+        $('#viewer-pill').hidden = false;
+      }
+    } catch (_) {}
+  };
+  ws.onclose = () => {
+    clearInterval(pingTimer);
+    $('#viewer-pill').hidden = true;
+    setTimeout(connectViewers, 5_000 + Math.random() * 5_000);
+  };
+  ws.onerror = () => ws.close();
+}
+
+connectViewers();
 loadData(false);
 setTimeout(poll, pollDelay());

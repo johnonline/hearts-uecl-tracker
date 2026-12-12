@@ -9,6 +9,7 @@ A dependency-free static web page that tracks **Heart of Midlothian's** bid to r
 - **Matchday 6 simulator** — every fixture of the final matchday with editable scoreline inputs. Type hypothetical scores and the table, Hearts' projected rank and the verdict update instantly. Edited matches are pinned (highlighted) and won't be overwritten by live data.
 - **"What Hearts need" panel** — for a Hearts win/draw/loss at Pafos, a per-match guide to which results help or hurt, plus exactly how many teams Hearts can afford to finish above them.
 - **Auto-refresh** — every 30 s while matches are live, 60 s on a matchday, every 15 min on quiet days, and paused while the tab is hidden; last-good data is cached in `localStorage` for offline viewing.
+- **Live viewer count** — the "N watching" pill is powered by a Cloudflare Worker + Durable Object in `worker/` (WebSocket presence, hibernation so idle connections are cheap). Nothing is stored — it is just an ephemeral count of open connections.
 
 ## Run locally
 
@@ -31,3 +32,14 @@ Then open the printed URL (e.g. http://localhost:8000). Opening `index.html` dir
 ## Data source
 
 ESPN's unofficial JSON API (`site.web.api.espn.com` with `site.api.espn.com` fallback): one request fetches every league-phase match; the table is computed locally so what-if scenarios and live scores produce correct standings. Residual dead-level ties are decided by UEFA disciplinary points / club coefficient and are flagged rather than resolved.
+
+## Worker (viewer counter)
+
+`worker/` contains the Cloudflare Worker + Durable Object. Redeploy with:
+
+```sh
+cd worker
+npx wrangler deploy
+```
+
+It listens for WebSocket connections at `wss://hearts-viewers.johnonline.workers.dev/` — if you fork this, change `VIEWER_WS` in `app.js` to your own worker URL.

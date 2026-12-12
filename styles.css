@@ -41,6 +41,18 @@ body {
 .site-header h1 { margin: 0; font-size: 1.55rem; letter-spacing: .3px; }
 .subtitle { margin: 2px 0 0; color: #f3d9e4; font-size: .9rem; }
 
+.viewer-pill {
+  margin-left: auto; display: flex; align-items: center; gap: 7px;
+  background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.18);
+  color: #f3d9e4; border-radius: 20px; padding: 6px 13px;
+  font-size: .76rem; font-weight: 600; white-space: nowrap;
+}
+.viewer-pill .vdot {
+  width: 8px; height: 8px; border-radius: 50%; background: #54d488;
+  animation: vpulse 2s ease-in-out infinite;
+}
+@keyframes vpulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
 main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
 
 .error-banner {
