@@ -271,14 +271,12 @@ function renderFixtures(analysis) {
              good: labelList(m, it.variants.filter(v => v.above === it.min)) };
   };
   const md6 = state.matches.filter(m => state.md6Ids.includes(m.id));
-  md6.sort((a, b) => {
-    const rank = m =>
-      (m.homeId === HEARTS_ID || m.awayId === HEARTS_ID) ? 0
-      : relevant.has(m.id) ? 1 : 2;
-    return rank(a) - rank(b) || state.teams.get(a.homeId).name.localeCompare(state.teams.get(b.homeId).name);
-  });
-  wrap.innerHTML = md6
-    .map(m => {
+  const rank = m =>
+    (m.homeId === HEARTS_ID || m.awayId === HEARTS_ID) ? 0
+    : relevant.has(m.id) ? 1 : 2;
+  md6.sort((a, b) => rank(a) - rank(b) || state.teams.get(a.homeId).name.localeCompare(state.teams.get(b.homeId).name));
+
+  const fixtureCard = m => {
       const home = state.teams.get(m.homeId), away = state.teams.get(m.awayId);
       const sim = state.sims.get(m.id) || { h: null, a: null };
       const hv = sim.h !== null ? sim.h : (m.homeScore ?? '');
@@ -304,7 +302,14 @@ function renderFixtures(analysis) {
           ${danger ? `<span class="f-danger" title="Danger for Hearts: ${danger.bad}"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-6h-2v-4h2v4z"/></svg>${danger.bad}</span>` : ''}
         </div>
       </div>`;
-    }).join('');
+    };
+
+  const priority = md6.filter(m => rank(m) < 2);
+  const rest = md6.filter(m => rank(m) === 2);
+  wrap.innerHTML = priority.map(fixtureCard).join('')
+    + (rest.length
+       ? `<details class="other-fixtures"><summary>${rest.length} other match${rest.length === 1 ? '' : 'es'} — can't affect Hearts</summary><div class="fix-list">${rest.map(fixtureCard).join('')}</div></details>`
+       : '');
 
   wrap.querySelectorAll('input').forEach(inp => {
     inp.addEventListener('input', onScoreInput);
@@ -478,11 +483,14 @@ function render() {
   const focusInfo = (active && active.matches && active.matches('#fixtures input'))
     ? { id: active.closest('.fixture').dataset.id, side: active.dataset.side, pos: active.selectionStart }
     : null;
+  const othersOpen = document.querySelector('.other-fixtures')?.open;
 
   renderStatus(table);
   renderTable(table);
   renderFixtures(analysis);
   renderPerms(analysis);
+
+  if (othersOpen) { const d = document.querySelector('.other-fixtures'); if (d) d.open = true; }
 
   if (focusInfo) {
     const el = document.querySelector(`.fixture[data-id="${focusInfo.id}"] input[data-side="${focusInfo.side}"]`);
