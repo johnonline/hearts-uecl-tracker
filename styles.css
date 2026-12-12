@@ -49,9 +49,7 @@ body {
 }
 .viewer-pill .vdot {
   width: 8px; height: 8px; border-radius: 50%; background: #54d488;
-  animation: vpulse 2s ease-in-out infinite;
 }
-@keyframes vpulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
 main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
 
