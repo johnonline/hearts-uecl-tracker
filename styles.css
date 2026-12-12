@@ -179,7 +179,6 @@ td.pts-cell { font-weight: 700; }
 .fixture.relevant { border-color: var(--amber); }
 .fixture.hearts-fixture { border-color: var(--maroon-light); background: rgba(128,0,56,.22); }
 .fixture.edited { border-color: var(--accent); }
-.fixture .f-relevance { margin-left: auto; color: var(--amber); }
 .fixture .f-danger { margin-left: auto; color: #e88a93; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 
 .other-fixtures summary {
