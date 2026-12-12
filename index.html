@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hearts — Conference League Permutations Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <img class="badge" src="https://a.espncdn.com/i/teamlogos/soccer/500/262.png" alt="Heart of Midlothian badge">
+    <div>
+      <h1>Hearts in Europe</h1>
+      <p class="subtitle">UEFA Conference League 2026&ndash;27 &middot; League phase permutations</p>
+    </div>
+  </header>
+
+  <div id="error-banner" class="error-banner" hidden>
+    <span id="error-text"></span>
+    <button id="retry-btn">Retry</button>
+  </div>
+
+  <main>
+    <section id="status-card" class="status-card">
+      <div class="status-loading">Loading live standings&hellip;</div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>League table <span id="table-mode" class="tag"></span></h2>
+        <div class="legend">
+          <span class="chip chip-green">1&ndash;8: Round of 16</span>
+          <span class="chip chip-amber">9&ndash;24: Knockout playoff</span>
+          <span class="chip chip-red">25&ndash;36: Eliminated</span>
+        </div>
+        <div class="table-wrap">
+          <table id="standings">
+            <thead>
+              <tr>
+                <th class="num">#</th><th class="team-col">Team</th>
+                <th class="num">P</th><th class="num">W</th><th class="num">D</th><th class="num">L</th>
+                <th class="num">GF</th><th class="num">GA</th><th class="num">GD</th><th class="num">Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 id="md6-title">Matchday 6</h2>
+          <div class="sim-controls">
+            <button id="btn-clear-sims" class="btn">Clear what&#8209;if scores</button>
+          </div>
+        </div>
+        <p class="hint">Enter hypothetical scorelines — the table and Hearts&rsquo; fate update live. Edited matches are highlighted and won&rsquo;t be overwritten by live data.</p>
+        <div id="fixtures" class="fixtures"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="perms-panel">
+      <h2>What Hearts need — if they win at Pafos</h2>
+      <div id="perm-body"></div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Live data: ESPN (unofficial). Standings computed from match results using UEFA league-phase tiebreakers: points, goal difference, goals scored, away goals, wins, away wins, opponents&rsquo; collective points. Residual dead-level ties are decided by UEFA disciplinary points / club coefficient (not shown). All times your local timezone.</p>
+      <p id="last-updated"></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
