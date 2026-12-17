@@ -599,5 +599,4 @@ function connectViewers() {
 }
 
 connectViewers();
-loadData(false);
-setTimeout(poll, pollDelay());
+loadData(false).finally(() => setTimeout(poll, state.matches.length ? pollDelay() : POLL_MS));
